@@ -28,8 +28,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv('SECRET_KEY', 'sewalayan-secret-key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost',
-                 'faeiz-faiza-sewalayan.pws.cs.ui.ac.id']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '10.0.2.2', 'faeiz-faiza-sewalayan.pws.cs.ui.ac.id']
 
 CSRF_TRUSTED_ORIGINS = ['https://faeiz-faiza-sewalayan.pws.cs.ui.ac.id']
 
