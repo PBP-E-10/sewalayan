@@ -14,11 +14,11 @@ from .views import _has_unfinished_orders, _parse_decimal, geocode_address
 
 
 @api_view(["GET", "HEAD"])
+@authentication_classes([TokenAuthentication])
 @permission_classes([AllowAny])
 def category_list(request):
     categories = Category.objects.order_by("name")
-    serializer = CategorySerializer(categories, many=True)
-    return Response(serializer.data, status=status.HTTP_200_OK)
+    return Response(CategorySerializer(categories, many=True).data)
 
 
 @api_view(["GET", "HEAD", "POST"])
@@ -29,7 +29,7 @@ def item_list(request):
         owner_param = request.query_params.get("owner", "").strip()
         if owner_param == "me" and not (request.user and request.user.is_authenticated):
             return Response(
-                {"detail": "Authentication credentials were not provided."},
+                {"detail": "Autentikasi diperlukan untuk melihat barang milikmu."},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 

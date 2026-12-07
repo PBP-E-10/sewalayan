@@ -185,3 +185,25 @@ class ItemAPITest(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.owner_token.key}")
         resp = self.client.delete(self.list_url)
         self.assertEqual(resp.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+    def test_category_list_is_public(self):
+        response = self.client.get(reverse("item_api:category-list"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data,
+            [{"id": self.category.id, "name": "Elektronik", "slug": "elektronik"}],
+        )
+
+    def test_owner_me_filter_returns_only_own_items(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.owner_token.key}")
+        response = self.client.get(self.list_url, {"owner": "me"})
+        self.assertEqual([r["name"] for r in response.data], ["Kamera DSLR"])
+
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.other_token.key}")
+        response = self.client.get(self.list_url, {"owner": "me"})
+        self.assertEqual(response.data, [])
+
+    def test_owner_me_requires_token(self):
+        self.client.credentials()
+        response = self.client.get(self.list_url, {"owner": "me"})
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

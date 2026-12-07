@@ -14,10 +14,10 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
-from django.urls import path, include
 from django.conf import settings
-from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path, re_path
+from django.views.static import serve
 from rest_framework.authtoken.views import obtain_auth_token
 
 from sewalayan.views import design_page, landing_page
@@ -27,7 +27,7 @@ urlpatterns = [
     path('design', design_page),
     path('admin/', admin.site.urls),
     path('item/', include('item.urls')),
-    path('order/api/new/', include('order.api_urls')), # TODO
+    path('order/api/new/', include('order.api_urls')),
     path('order/', include('order.urls')),
     path('review/api/', include('review.api_urls')),
     path('review/', include('review.urls')),
@@ -38,7 +38,5 @@ urlpatterns = [
 urlpatterns += [
     path('api/v1/', include('item.api_urls')),
     path('api/v1/auth/token/', obtain_auth_token, name='api_token_auth'),
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

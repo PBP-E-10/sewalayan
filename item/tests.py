@@ -583,3 +583,5 @@ class ItemTest(TestCase):
         self.seed("--count", "0")
 
         self.assertFalse(Item.objects.filter(owner__username__startswith="demo_").exists())
+
+    
