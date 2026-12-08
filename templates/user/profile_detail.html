@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="container container--narrow">
+  {% if profile.profile_picture %}
+    <img src="{{ profile.profile_picture.url }}" alt="Foto {{ profile.user.username }}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;">
+  {% endif %}
   <div class="card stack">
     <h2>{{ profile.user.username }}</h2>
     {% if profile.location %}

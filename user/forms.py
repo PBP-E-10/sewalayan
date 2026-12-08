@@ -18,8 +18,9 @@ class LoginForm(AuthenticationForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
-        fields = ['bio', 'phone_number', 'location']
+        fields = ['profile_picture', 'bio', 'phone_number', 'location']
         labels = {
+            'profile_picture': 'Foto profil',
             'bio': 'Bio',
             'phone_number': 'Nomor telepon',
             'location': 'Lokasi',
