@@ -43,7 +43,7 @@ class LoginSerializer(serializers.Serializer):
 
 class ProfileSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="user.username", read_only=True)
-    profile_picture = serializers.SerializerMethodField()
+    profile_picture = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = Profile
@@ -59,12 +59,10 @@ class ProfileSerializer(serializers.ModelSerializer):
     def validate_location(self, value):
         return strip_tags(value)
 
-    def get_profile_picture(self, obj):
-        if not obj.profile_picture:
-            return None
-        request = self.context.get("request")
-        url = obj.profile_picture.url
-        return request.build_absolute_uri(url) if request else url
+    def validate_profile_picture(self, value):
+        if value and value.size > 2 * 1024 * 1024:
+            raise serializers.ValidationError("Ukuran foto maksimal 2 MB.")
+        return value
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
