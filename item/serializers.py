@@ -6,7 +6,15 @@ from .grading import calculate_condition_grade, is_eligible
 from .models import Category, Item
 
 
+class CategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ["id", "name", "slug"]
+        read_only_fields = ["id", "slug"]
+
+
 class ItemSerializer(serializers.ModelSerializer):
+    owner = serializers.PrimaryKeyRelatedField(read_only=True)
     owner_username = serializers.CharField(source="owner.username", read_only=True)
     category_name = serializers.CharField(source="category.name", read_only=True, default="")
     image_url = serializers.SerializerMethodField()
@@ -52,10 +60,10 @@ class ItemSerializer(serializers.ModelSerializer):
         ]
 
     def get_image_url(self, obj):
+        if not obj.image or not hasattr(obj.image, "url"):
+            return None
         request = self.context.get("request")
-        if obj.image and hasattr(obj.image, "url"):
-            return request.build_absolute_uri(obj.image.url) if request else obj.image.url
-        return ""
+        return request.build_absolute_uri(obj.image.url) if request else obj.image.url
 
     def validate_name(self, value):
         cleaned = strip_tags(value).strip()
