@@ -1,7 +1,7 @@
 """Isi database dengan data barang palsu untuk demo dan pengujian manual.
 
 Contoh:
-    python manage.py seed_items                 # 55 barang dengan foto dari media jika tersedia
+    python manage.py seed_items                 # 55 barang, lengkap dengan foto placeholder
     python manage.py seed_items --count 60
     python manage.py seed_items --no-images     # tanpa foto (lebih cepat)
     python manage.py seed_items --clear         # hapus data demo lama, lalu buat ulang
@@ -13,11 +13,9 @@ import io
 import random
 from datetime import timedelta
 from decimal import Decimal
-from pathlib import Path
 
-from django.conf import settings
 from django.contrib.auth.models import User
-from django.core.files.base import ContentFile, File
+from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -125,7 +123,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--count", type=int, default=55, help="Jumlah barang (default 55)")
         parser.add_argument("--seed", type=int, default=42, help="Angka acak supaya hasilnya bisa diulang")
-        parser.add_argument("--no-images", action="store_true", help="Lewati upload foto barang")
+        parser.add_argument("--no-images", action="store_true", help="Lewati pembuatan foto placeholder")
         parser.add_argument("--clear", action="store_true", help="Hapus data demo lama sebelum membuat yang baru")
 
     def handle(self, *args, **options):
@@ -206,15 +204,7 @@ class Command(BaseCommand):
             item.full_clean()
             item.condition_grade = calculate_condition_grade(item)
             if not no_images:
-                filename = f"demo_{index + 1}.jpg"
-                source_path = Path(settings.MEDIA_ROOT) / "item_images" / filename
-                try:
-                    photo = source_path.open("rb")
-                except FileNotFoundError:
-                    item.image.save(filename, self.placeholder_image(item.name, slug), save=False)
-                else:
-                    with photo:
-                        item.image.save(filename, File(photo), save=False)
+                item.image.save(f"demo_{index + 1}.jpg", self.placeholder_image(item.name, slug), save=False)
             item.save()
 
             # Sebar waktu pembuatan 30 hari ke belakang supaya urutan katalog tidak seragam
