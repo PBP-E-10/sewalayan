@@ -60,3 +60,7 @@ class Item(models.Model):
     @property
     def is_rented(self):
         return self.orders.filter(status__in=["accepted", "paid", "picked-up"]).exists()
+
+class StoredImage(models.Model):
+    name = models.CharField(max_length=255, primary_key=True)
+    data = models.BinaryField()
