@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
-from django.conf.urls.static import static
+from item.media_views import uploaded_image
 from rest_framework.authtoken.views import obtain_auth_token
 
 from sewalayan.views import design_page, landing_page
@@ -36,9 +36,7 @@ urlpatterns = [
 ]
 
 urlpatterns += [
+    path(f"{settings.MEDIA_URL.strip('/')}/<path:name>", uploaded_image, name='uploaded-image'),
     path('api/v1/', include('item.api_urls')),
     path('api/v1/auth/token/', obtain_auth_token, name='api_token_auth'),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

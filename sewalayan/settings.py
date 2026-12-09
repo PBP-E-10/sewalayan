@@ -159,7 +159,11 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = BASE_DIR / 'media'  # Sumber file untuk migrasi foto lama.
+STORAGES = {
+    'default': {'BACKEND': 'item.media_storage.DatabaseImageStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
 WHITENOISE_USE_FINDERS = True
 
 # Default primary key field type

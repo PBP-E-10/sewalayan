@@ -135,7 +135,7 @@ class Command(BaseCommand):
         if options["clear"]:
             for item in demo_items:
                 if item.image:
-                    item.image.delete(save=False)  # hapus juga file fotonya dari disk
+                    item.image.delete(save=False)
             deleted_users = User.objects.filter(username__startswith=DEMO_PREFIX).delete()[0]
             self.stdout.write(f"Data demo lama dihapus ({deleted_users} baris, termasuk barangnya).")
         elif demo_items.exists():
