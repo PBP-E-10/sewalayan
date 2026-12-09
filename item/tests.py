@@ -2,10 +2,12 @@ import shutil
 import tempfile
 from datetime import timedelta
 from decimal import Decimal
-from io import StringIO
+from io import BytesIO, StringIO
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import requests
+from PIL import Image
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.core.exceptions import ValidationError
@@ -566,6 +568,25 @@ class ItemTest(TestCase):
 
         self.assertEqual(Item.objects.filter(owner__username__startswith="demo_").count(), 3)
         self.assertTrue(Item.objects.filter(pk=self.item.pk).exists())
+
+    def test_seed_items_uploads_matching_source_images(self):
+        with tempfile.TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
+            image_folder = Path(folder) / "item_images"
+            image_folder.mkdir()
+            originals = []
+            for index, color in enumerate(("red", "blue"), start=1):
+                buffer = BytesIO()
+                Image.new("RGB", (2, 2), color).save(buffer, format="JPEG")
+                originals.append(buffer.getvalue())
+                (image_folder / f"demo_{index}.jpg").write_bytes(originals[-1])
+
+            for options in ((), ("--clear",)):
+                self.seed("--count", "2", *options)
+                items = Item.objects.filter(owner__username__startswith="demo_").order_by("pk")
+                self.assertEqual(items.count(), len(originals))
+                for item, expected in zip(items, originals):
+                    with item.image.open("rb") as stored:
+                        self.assertEqual(stored.read(), expected)
 
     def test_seed_items_creates_and_clears_images(self):
         folder = tempfile.mkdtemp()
