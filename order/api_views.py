@@ -6,8 +6,10 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from item.models import Item
+
 from .models import Order
-from .serializers import OrderSerializer
+from .serializers import OrderCreateSerializer, OrderSerializer
 
 AUTH = [TokenAuthentication, SessionAuthentication]
 
@@ -54,6 +56,38 @@ def order_list(request):
         queryset = queryset.filter(status=status_filter)
 
     return Response(OrderSerializer(queryset, many=True, context={"request": request}).data)
+
+
+@api_view(["POST"])
+@authentication_classes(AUTH)
+@permission_classes([IsAuthenticated])
+def create_order(request, item_id):
+    """
+    Body: {"taken_at": <ISO 8601>, "returned_at": <ISO 8601>}.
+    """
+    item = get_object_or_404(Item, pk=item_id)
+
+    if item.owner_id == request.user.id:
+        return _forbidden("Anda tidak dapat menyewa barang milik sendiri.")
+    if not item.is_available:
+        return _bad_request("Barang sedang tidak tersedia.")
+
+    serializer = OrderCreateSerializer(data=request.data)
+    if not serializer.is_valid():
+        return Response(
+            {"detail": "Data tidak valid.", "errors": serializer.errors},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    order = Order.objects.create(
+        item=item,
+        buyer=request.user,
+        status="requested",
+        purchase_price=item.price_per_day,
+        taken_at=serializer.validated_data["taken_at"],
+        returned_at=serializer.validated_data["returned_at"],
+    )
+    return Response(_serialize(order, request), status=status.HTTP_201_CREATED)
 
 
 @api_view(["POST"])
