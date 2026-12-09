@@ -1,12 +1,18 @@
 from decimal import Decimal
+from io import BytesIO
+from unittest.mock import patch
+from urllib.parse import urlsplit
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
 from django.urls import reverse
+from PIL import Image
 from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from .grading import NOT_ELIGIBLE_GRADE
-from .models import Category, Item
+from .models import Category, Item, StoredImage
 
 
 class ItemAPITest(APITestCase):
@@ -72,6 +78,30 @@ class ItemAPITest(APITestCase):
             "is_available": True,
             "location": "Jakarta Selatan",
         }
+
+    @override_settings(DEBUG=False)
+    @patch("item.api_views.geocode_address", return_value=(None, None))
+    def test_multipart_photo_is_served_from_database_in_production(self, _geocode):
+        buffer = BytesIO()
+        Image.new("RGB", (2, 2)).save(buffer, format="PNG")
+        contents = buffer.getvalue()
+        image = SimpleUploadedFile("foto.png", contents, content_type="image/png")
+        response = self.client.post(
+            self.list_url,
+            {**self.payload, "image": image},
+            format="multipart",
+            HTTP_AUTHORIZATION=f"Token {self.owner_token.key}",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        item = Item.objects.get(pk=response.data["id"])
+        self.assertEqual(bytes(StoredImage.objects.get(pk=item.image.name).data), contents)
+        media_path = urlsplit(response.data["image_url"]).path
+        self.assertRegex(media_path, r"^/media/[a-f0-9]{32}[.]png$")
+        download = self.client.get(media_path)
+        self.assertEqual(download.status_code, status.HTTP_200_OK)
+        self.assertEqual(download["Content-Type"], "image/png")
+        self.assertEqual(b"".join(download.streaming_content), contents)
+        self.assertEqual(self.client.get("/media/missing.png").status_code, status.HTTP_404_NOT_FOUND)
 
     def test_obtain_auth_token_endpoint(self):
         response = self.client.post(

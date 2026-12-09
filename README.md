@@ -75,3 +75,14 @@ Peran saya:
 4. Memahami dan dapat menjelaskan setiap bagian kode yang digunakan.
 
 Seluruh kode hasil bantuan AI telah ditinjau, diuji, dan disesuaikan sebelum digabungkan ke branch 'main'.
+
+## Foto barang dan profil
+
+Foto yang diunggah disimpan melalui storage Django di database aktif. Jalankan
+`python manage.py migrate` saat memperbarui instalasi. Migrasi Item 0002
+menyalin foto lama yang masih ada di `MEDIA_ROOT` ke database dengan nama
+sebelumnya. Referensi ke file lama yang sudah hilang memerlukan foto pengganti.
+
+Unggahan baru mendapat URL `/media/<nama-unik>.<ekstensi>`. Django melayani URL
+media di lokal dan produksi. Field `image` dan `image_url` pada API tetap
+tersedia untuk klien yang sudah memakai endpoint Item.
