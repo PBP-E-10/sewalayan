@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .api_views import (
+    create_order,
     accept_order,
     decline_order,
     finish_order,
@@ -13,6 +14,7 @@ app_name = "order_api"
 
 urlpatterns =  [
     path("order/", order_list, name="list"),
+    path("order/create/<int:item_id>", create_order, name="create"),
     path("order/<uuid:order_id>/accept/", accept_order, name="accept"),
     path("order/<uuid:order_id>/decline/", decline_order, name="decline"),
     path("order/<uuid:order_id>/pay/", pay_order, name="pay"),

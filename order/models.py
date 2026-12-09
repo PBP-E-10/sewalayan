@@ -25,7 +25,7 @@ class Order(models.Model):
         ('finished', 'Finished'),
     ]
 
-    status = models.CharField(choices=STATUS_CHOICES, default='paid')
+    status = models.CharField(choices=STATUS_CHOICES, default='requested')
     purchase_price = models.DecimalField(max_digits=10, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
     taken_at = models.DateTimeField(blank=False, null=False)

@@ -3,6 +3,17 @@ from rest_framework import serializers
 from .models import Order
 
 
+class OrderCreateSerializer(serializers.Serializer):
+    taken_at = serializers.DateTimeField()
+    returned_at = serializers.DateTimeField()
+
+    def validate(self, attrs):
+        if attrs["returned_at"] <= attrs["taken_at"]:
+            raise serializers.ValidationError(
+                "Waktu pengembalian harus setelah waktu pengambilan.")
+        return attrs
+
+
 class OrderSerializer(serializers.ModelSerializer):
     item_id = serializers.IntegerField(source="item.id", read_only=True)
     item_name = serializers.CharField(source="item.name", read_only=True)
